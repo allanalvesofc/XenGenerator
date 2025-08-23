@@ -1,100 +1,118 @@
 # XenGenerator
 
-**XenGenerator** é uma aplicação Windows Forms (VB.NET) que gera *launchers* criptografados com AES-256/CBC e autenticados com HMAC-SHA256. Ele permite proteger qualquer arquivo (como executáveis, DLLs, ou outros dados) com senha, e gerar um *launcher* autônomo que descriptografa o conteúdo sob demanda, diretamente do disco, utilizando técnicas de streaming.
+**XenGenerator** is a Windows Forms application written in VB.NET that generates standalone encrypted launchers using **AES-256/CBC** and **HMAC-SHA256** with streaming. It securely packages any file (e.g., executables, DLLs, or data) into a password-protected launcher, which decrypts and releases the original content only upon correct password input.
 
 ---
 
-## ✨ Funcionalidades
+## 🔐 Key Features
 
-- 🔐 Criptografia simétrica usando **AES-256/CBC**
-- 🧪 Autenticação via **HMAC-SHA256** (verificação de integridade e senha)
-- 🔁 Derivação de chave usando **PBKDF2** (personalizável)
-- 💾 Arquivo criptografado armazenado como recurso no launcher
-- 📦 Geração de launcher standalone via compilação dinâmica
-- ⚙️ Interface simples e intuitiva (WinForms)
-
----
-
-## 🖥️ Interface do Usuário
-
-| Campo | Descrição |
-|-------|-----------|
-| **Arquivo** | Selecione o arquivo que será criptografado |
-| **Senha** | Senha usada para derivar as chaves criptográficas |
-| **Iterações PBKDF2** | Ajuste o número de iterações para PBKDF2 (quanto maior, mais seguro) |
-| **Nome do launcher** | Nome do executável de saída gerado |
+- **AES-256/CBC encryption** with secure random IV and salt
+- **HMAC-SHA256 authentication** to verify integrity and password correctness
+- **PBKDF2-SHA256** for key derivation with user-defined iteration count
+- **Streaming encryption/decryption** (no full file load in memory)
+- Embeds encrypted payload as a **resource** in the launcher
+- Dynamically compiles a **standalone executable launcher**
+- Simple and intuitive **WinForms GUI**
 
 ---
 
-## 🚀 Como Funciona
+## 🖥️ User Interface
 
-1. **Entrada do usuário**: Escolhe um arquivo, define uma senha e ajusta o número de iterações para PBKDF2.
-2. **Criptografia**: O arquivo é criptografado em **streaming** com AES-256/CBC.
-3. **Autenticação**: Um **HMAC-SHA256** é gerado sobre `IV || dados`.
-4. **Empacotamento**: O arquivo criptografado é inserido como recurso no launcher.
-5. **Geração do launcher**: Um executável em VB.NET é criado dinamicamente, contendo todo o código necessário para descriptografar e verificar os dados em tempo de execução.
-
----
-
-## 🔐 Segurança
-
-- As chaves de criptografia e autenticação são derivadas da senha do usuário via PBKDF2 com SHA-256.
-- O número de iterações pode ser personalizado (recomenda-se >= 150.000).
-- O arquivo é criptografado e autenticado em disco, sem carregar tudo na memória.
-- O launcher verifica a integridade dos dados via HMAC antes de descriptografar.
+| Field | Description |
+|-------|-------------|
+| **File** | Select the file to encrypt and package |
+| **Password** | Used to derive encryption and HMAC keys |
+| **PBKDF2 Iterations** | Increase for better security (default: 150,000) |
+| **Launcher Name** | Output executable filename (e.g., `launcher.exe`) |
 
 ---
 
-## 🛠️ Requisitos
+## 🚀 How It Works
 
-- .NET Framework 4.7+ (ou equivalente)
-- Sistema Windows
-- Visual Studio (para desenvolvimento e depuração, se necessário)
+1. You select a file and provide a password.
+2. A salt and IV are randomly generated.
+3. Two 256-bit keys are derived using **PBKDF2 (SHA-256)**: one for AES encryption, one for HMAC.
+4. The file is encrypted via **AES-256/CBC** using streams (chunked I/O).
+5. A **HMAC-SHA256** tag is computed over `IV || ciphertext`.
+6. The encrypted data is embedded as a **resource** in a newly generated launcher.
+7. The launcher source code is compiled at runtime into a standalone executable.
 
----
-
-## 📁 Estrutura do Projeto
-
-- `XenGenerator.vb` — Código principal da aplicação WinForms
-- Funções auxiliares para:
-  - Criptografia AES em streaming
-  - Geração de HMAC
-  - Compilação dinâmica do launcher
-  - Serialização de vetores de bytes
-- Interface gráfica para facilitar a geração dos launchers
+When executed, the launcher asks for the password. If the HMAC check passes, the file is decrypted and written to disk.
 
 ---
 
-## 📦 Exemplo de Uso
+## 🔐 Security Notice
 
-1. Execute o `XenGenerator.exe`
-2. Selecione o arquivo que deseja proteger
-3. Digite uma senha segura
-4. Ajuste (se necessário) o número de iterações PBKDF2
-5. Escolha o nome do launcher (por exemplo: `meu_launcher.exe`)
-6. Clique em **Gerar launcher**
+Even though the launcher source code is written in **VB.NET** and dynamically generated using the **.NET framework**:
 
-O programa criará um launcher criptografado que pedirá a senha para liberar o arquivo original.
+- The encrypted payload is protected using **industry-grade cryptography**.
+- **Debugging, reverse engineering, or code inspection will not reveal the file**, because:
+  - The encrypted data is never stored in plaintext.
+  - Decryption only happens at runtime after a correct password is provided.
+  - The HMAC check ensures tamper-proof integrity and validates the correct key.
 
----
-
-## 🛡️ Observações Importantes
-
-- O launcher gerado **não carrega o arquivo inteiro em RAM**, sendo ideal para arquivos grandes.
-- A segurança depende fortemente da senha usada e do número de iterações PBKDF2.
-- O projeto é apenas um exemplo educacional e **não deve ser usado para proteger informações sensíveis em ambientes críticos** sem auditoria e revisão de segurança adequadas.
+> 💡 **No valid password = no decrypted file.**  
+> Attempting to analyze or reverse engineer the launcher is useless without knowing the correct password.
 
 ---
 
-## 📖 Licença
+## 🛠️ Requirements
 
-Este projeto é distribuído sob a licença **MIT**. Veja o arquivo `LICENSE` para mais detalhes.
+- Windows with .NET Framework 4.7 or higher
+- Visual Studio (for development/debugging purposes)
+- No external dependencies required to run the generated launchers
 
 ---
 
-## ✍️ Autor
+## 📦 Project Structure
 
-Desenvolvido por Allan Silva Dev (ig: allan.alvesofc)
+- `XenGenerator.vb` — Main application source code (WinForms + crypto logic)
+- Contains utility methods for:
+  - AES encryption and decryption via streaming
+  - HMAC computation and verification
+  - PBKDF2 key derivation
+  - Dynamic launcher source code generation
+  - On-the-fly compilation with embedded resources
+
+---
+
+## 🧪 Example Usage
+
+1. Run `XenGenerator.exe`
+2. Choose the file to protect
+3. Enter a secure password
+4. Optionally change PBKDF2 iteration count
+5. Set the launcher output name (e.g., `secret_launcher.exe`)
+6. Click **"Generate Launcher"**
+
+The resulting `.exe` will:
+
+- Prompt the user for the password
+- Verify the HMAC
+- If valid, decrypt the original file to disk
+- Otherwise, refuse access
+
+---
+
+## ⚠️ Important Notes
+
+- The launcher **does not load the full file into memory**, ensuring performance and stability even with large files.
+- The encryption and authentication process are fully compliant with secure cryptographic practices.
+- However, **this tool is not a DRM system** — it does not prevent file distribution, only secure access.
+
+---
+
+## 📖 License
+
+This project is licensed under the **MIT License**.  
+See the `LICENSE` file for more details.
+
+---
+
+## 👤 Author
+
+Created by Allan Silva Dev (ig: allan.alvesofc)  
+Feel free to open issues or pull requests if you have suggestions or improvements.
 
 ---
 
