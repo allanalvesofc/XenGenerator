@@ -1,125 +1,5 @@
 # XenGenerator
 
-**XenGenerator** is a Windows Forms application written in VB.NET that generates self-contained encrypted launchers (`.exe`) and standalone encrypted containers using **AES-256/CBC** and **HMAC-SHA256** in streaming mode[cite: 2]. It securely packages any file (executables, DLLs, documents, or raw data) with password-based key derivation, verifying both header and payload integrity before decrypting and restoring the original file[cite: 2].
-
----
-
-## 🔐 Key Features
-
-- **AES-256/CBC encryption** with cryptographically secure random 16-byte IV and 16-byte salt[cite: 2]
-- **Full-header HMAC-SHA256 authentication** (`SALT || IV || ITERATIONS || CIPHERTEXT`) with constant-time verification to detect any tampering in parameters or payload[cite: 2]
-- **PBKDF2-SHA256** key derivation with configurable iteration count (10,000 to 2,000,000; default: 150,000)[cite: 2]
-- **Dual Output Modes**:
-  - **Executable (`.exe`)**: Dynamically compiles a standalone launcher with the encrypted payload embedded as a `.resources` stream[cite: 2]
-  - **Extensionless Encrypted Container**: Generates a portable binary container that can be decrypted directly through XenGenerator[cite: 2]
-- **Streaming I/O encryption/decryption** (processes data in 64 KB chunks without loading the entire file into memory)[cite: 2]
-- **Dark-themed WinForms GUI** with custom progress indicator[cite: 2]
-
----
-
-## 🖥️ User Interface
-
-| Field / Control | Description |
-|-----------------|-------------|
-| **File** | Select the source file to encrypt or the encrypted container to decrypt[cite: 2] |
-| **Password** | Secret password used to derive independent 256-bit encryption and MAC keys[cite: 2] |
-| **PBKDF2 Iterations** | Iteration count for brute-force resistance (default: `150,000`)[cite: 2] |
-| **Output Type** | Choose between `Executable (.exe) [Self-contained Launcher]` or `Extensionless File [Encrypted Container]`[cite: 2] |
-| **Output Name** | Target filename for the generated output (e.g., `launcher.exe` or `encrypted_container`)[cite: 2] |
-| **Decrypt File** | Authenticates and restores an extensionless encrypted container back to its original file[cite: 2] |
-| **Generate Output** | Encrypts the input file and builds the selected output format[cite: 2] |
-
----
-
-## 🚀 How It Works
-
-1. You select a file, enter a password, and choose the iteration count and output mode[cite: 2].
-2. A random **16-byte salt** and **16-byte IV** are generated via `RandomNumberGenerator`[cite: 2].
-3. Two independent **256-bit keys** (`encKey` and `macKey`) are derived using **PBKDF2-HMAC-SHA256**[cite: 2].
-4. The file is encrypted via **AES-256/CBC (PKCS7)** using 64 KB streaming chunks[cite: 2].
-5. An **HMAC-SHA256** tag is computed across the entire authenticated structure (`SALT || IV || ITERATIONS || CIPHERTEXT`)[cite: 2].
-6. Depending on the selected mode:
-   - **Launcher Mode (`.exe`)**: The encrypted payload is packed into a `.resources` file and compiled at runtime into a standalone `.exe`[cite: 2].
-   - **Container Mode**: The header, ciphertext, and HMAC tag are written sequentially to disk[cite: 2].
-
-### Container Binary Layout
-
-| Byte Offset | Size | Field | Description |
-|-------------|------|-------|-------------|
-| `0 – 15` | 16 bytes | `SALT` | Random salt for PBKDF2 key derivation |
-| `16 – 31` | 16 bytes | `IV` | Random initialization vector for AES-CBC |
-| `32 – 35` | 4 bytes | `ITERATIONS` | 32-bit signed integer (Little-Endian)[cite: 2] |
-| `36 – (N - 33)` | Variable | `CIPHERTEXT` | AES-256/CBC encrypted payload |
-| `(N - 32) – (N - 1)` | 32 bytes | `HMAC` | HMAC-SHA256 over `SALT \|\| IV \|\| ITERATIONS \|\| CIPHERTEXT` |
-
----
-
-## 🔐 Security Design
-
-- **Encrypt-then-MAC with Authenticated Header**: Including `SALT`, `IV`, and `ITERATIONS` inside the HMAC calculation prevents parameter-tampering or downgrade modifications on the file header[cite: 2].
-- **Constant-Time Tag Comparison**: Prevents timing side-channel leaks during HMAC verification[cite: 2].
-- **Inspection & Reverse Engineering Resistance**: While an attacker can inspect a compiled `.exe` launcher using .NET decompilers (such as dnSpy) to view the public salt, IV, iteration count, and ciphertext, **the payload remains inaccessible without the password**:
-  - Plaintext data is never written inside the executable[cite: 2].
-  - Modifying the iteration count or any byte in the binary invalidates both the derived keys and the HMAC check[cite: 2].
-  - Without the password, an attacker is restricted to offline brute-force against PBKDF2-SHA256.
-
----
-
-## 🛠️ Requirements
-
-- Windows with **.NET Framework 4.7.2** or higher[cite: 2]
-- Visual Studio (for building/modifying the source code)
-- No external dependencies required to run generated `.exe` launchers
-
----
-
-## 📦 Project Structure
-
-- `Form1.vb` — Main WinForms interface, streaming AES-256/HMAC-SHA256 engine, container restorer, and dynamic VB.NET launcher compiler[cite: 2].
-
----
-
-## 🧪 Example Usage
-
-### Generating an Encrypted Output
-1. Run `XenGenerator.exe`[cite: 2].
-2. Click **Browse...** to choose the file to protect[cite: 2].
-3. Enter a strong password and adjust **PBKDF2 Iterations** if desired[cite: 2].
-4. Select the **Output Type** (`.exe` launcher or extensionless container) and set the **Output Name**[cite: 2].
-5. Click **Generate Output**[cite: 2].
-
-### Decrypting
-- **If `.exe` Launcher**: Run the generated executable and enter the password in the console prompt. If the HMAC check succeeds, the original file is restored to the same directory[cite: 2].
-- **If Extensionless Container**: Open `XenGenerator.exe`, select the encrypted container, enter the password, and click **Decrypt File**[cite: 2].
-
----
-
-## ⚠️ Important Notes
-
-- Both encryption and decryption stream data in **64 KB blocks**, maintaining low memory usage even on large files[cite: 2].
-- **Not a DRM solution**: XenGenerator protects confidentiality and integrity at rest, but does not restrict copying or redistributing the encrypted file itself.
-
----
-
-## 📖 License
-
-This project is licensed under the **MIT License**.  
-See the `LICENSE` file for more details.
-
----
-
-## 👤 Author
-
-Created by **Allan Silva Dev**  
-Feel free to open issues or pull requests with suggestions or improvements.
-
-
-
-
-
-
-# XenGenerator
-
 **XenGenerator** é uma aplicação Windows Forms desenvolvida em VB.NET que gera executáveis autônomos criptografados (`.exe`) e containers criptografados sem extensão utilizando **AES-256/CBC** e **HMAC-SHA256** em modo streaming[cite: 2]. A ferramenta empacota qualquer arquivo (executáveis, DLLs, documentos ou dados binários) com derivação de chaves baseada em senha, validando a integridade tanto do cabeçalho quanto do conteúdo antes de restaurar o arquivo original[cite: 2].
 
 ---
@@ -232,3 +112,124 @@ Consulte o arquivo `LICENSE` para mais detalhes.
 
 Criado por **Allan Silva Dev**  
 Sinta-se à vontade para abrir *issues* ou *pull requests* com sugestões e melhorias.
+
+
+
+
+
+
+
+# XenGenerator
+
+**XenGenerator** is a Windows Forms application written in VB.NET that generates self-contained encrypted launchers (`.exe`) and standalone encrypted containers using **AES-256/CBC** and **HMAC-SHA256** in streaming mode[cite: 2]. It securely packages any file (executables, DLLs, documents, or raw data) with password-based key derivation, verifying both header and payload integrity before decrypting and restoring the original file[cite: 2].
+
+---
+
+## 🔐 Key Features
+
+- **AES-256/CBC encryption** with cryptographically secure random 16-byte IV and 16-byte salt[cite: 2]
+- **Full-header HMAC-SHA256 authentication** (`SALT || IV || ITERATIONS || CIPHERTEXT`) with constant-time verification to detect any tampering in parameters or payload[cite: 2]
+- **PBKDF2-SHA256** key derivation with configurable iteration count (10,000 to 2,000,000; default: 150,000)[cite: 2]
+- **Dual Output Modes**:
+  - **Executable (`.exe`)**: Dynamically compiles a standalone launcher with the encrypted payload embedded as a `.resources` stream[cite: 2]
+  - **Extensionless Encrypted Container**: Generates a portable binary container that can be decrypted directly through XenGenerator[cite: 2]
+- **Streaming I/O encryption/decryption** (processes data in 64 KB chunks without loading the entire file into memory)[cite: 2]
+- **Dark-themed WinForms GUI** with custom progress indicator[cite: 2]
+
+---
+
+## 🖥️ User Interface
+
+| Field / Control | Description |
+|-----------------|-------------|
+| **File** | Select the source file to encrypt or the encrypted container to decrypt[cite: 2] |
+| **Password** | Secret password used to derive independent 256-bit encryption and MAC keys[cite: 2] |
+| **PBKDF2 Iterations** | Iteration count for brute-force resistance (default: `150,000`)[cite: 2] |
+| **Output Type** | Choose between `Executable (.exe) [Self-contained Launcher]` or `Extensionless File [Encrypted Container]`[cite: 2] |
+| **Output Name** | Target filename for the generated output (e.g., `launcher.exe` or `encrypted_container`)[cite: 2] |
+| **Decrypt File** | Authenticates and restores an extensionless encrypted container back to its original file[cite: 2] |
+| **Generate Output** | Encrypts the input file and builds the selected output format[cite: 2] |
+
+---
+
+## 🚀 How It Works
+
+1. You select a file, enter a password, and choose the iteration count and output mode[cite: 2].
+2. A random **16-byte salt** and **16-byte IV** are generated via `RandomNumberGenerator`[cite: 2].
+3. Two independent **256-bit keys** (`encKey` and `macKey`) are derived using **PBKDF2-HMAC-SHA256**[cite: 2].
+4. The file is encrypted via **AES-256/CBC (PKCS7)** using 64 KB streaming chunks[cite: 2].
+5. An **HMAC-SHA256** tag is computed across the entire authenticated structure (`SALT || IV || ITERATIONS || CIPHERTEXT`)[cite: 2].
+6. Depending on the selected mode:
+   - **Launcher Mode (`.exe`)**: The encrypted payload is packed into a `.resources` file and compiled at runtime into a standalone `.exe`[cite: 2].
+   - **Container Mode**: The header, ciphertext, and HMAC tag are written sequentially to disk[cite: 2].
+
+### Container Binary Layout
+
+| Byte Offset | Size | Field | Description |
+|-------------|------|-------|-------------|
+| `0 – 15` | 16 bytes | `SALT` | Random salt for PBKDF2 key derivation |
+| `16 – 31` | 16 bytes | `IV` | Random initialization vector for AES-CBC |
+| `32 – 35` | 4 bytes | `ITERATIONS` | 32-bit signed integer (Little-Endian)[cite: 2] |
+| `36 – (N - 33)` | Variable | `CIPHERTEXT` | AES-256/CBC encrypted payload |
+| `(N - 32) – (N - 1)` | 32 bytes | `HMAC` | HMAC-SHA256 over `SALT \|\| IV \|\| ITERATIONS \|\| CIPHERTEXT` |
+
+---
+
+## 🔐 Security Design
+
+- **Encrypt-then-MAC with Authenticated Header**: Including `SALT`, `IV`, and `ITERATIONS` inside the HMAC calculation prevents parameter-tampering or downgrade modifications on the file header[cite: 2].
+- **Constant-Time Tag Comparison**: Prevents timing side-channel leaks during HMAC verification[cite: 2].
+- **Inspection & Reverse Engineering Resistance**: While an attacker can inspect a compiled `.exe` launcher using .NET decompilers (such as dnSpy) to view the public salt, IV, iteration count, and ciphertext, **the payload remains inaccessible without the password**:
+  - Plaintext data is never written inside the executable[cite: 2].
+  - Modifying the iteration count or any byte in the binary invalidates both the derived keys and the HMAC check[cite: 2].
+  - Without the password, an attacker is restricted to offline brute-force against PBKDF2-SHA256.
+
+---
+
+## 🛠️ Requirements
+
+- Windows with **.NET Framework 4.7.2** or higher[cite: 2]
+- Visual Studio (for building/modifying the source code)
+- No external dependencies required to run generated `.exe` launchers
+
+---
+
+## 📦 Project Structure
+
+- `Form1.vb` — Main WinForms interface, streaming AES-256/HMAC-SHA256 engine, container restorer, and dynamic VB.NET launcher compiler[cite: 2].
+
+---
+
+## 🧪 Example Usage
+
+### Generating an Encrypted Output
+1. Run `XenGenerator.exe`[cite: 2].
+2. Click **Browse...** to choose the file to protect[cite: 2].
+3. Enter a strong password and adjust **PBKDF2 Iterations** if desired[cite: 2].
+4. Select the **Output Type** (`.exe` launcher or extensionless container) and set the **Output Name**[cite: 2].
+5. Click **Generate Output**[cite: 2].
+
+### Decrypting
+- **If `.exe` Launcher**: Run the generated executable and enter the password in the console prompt. If the HMAC check succeeds, the original file is restored to the same directory[cite: 2].
+- **If Extensionless Container**: Open `XenGenerator.exe`, select the encrypted container, enter the password, and click **Decrypt File**[cite: 2].
+
+---
+
+## ⚠️ Important Notes
+
+- Both encryption and decryption stream data in **64 KB blocks**, maintaining low memory usage even on large files[cite: 2].
+- **Not a DRM solution**: XenGenerator protects confidentiality and integrity at rest, but does not restrict copying or redistributing the encrypted file itself.
+
+---
+
+## 📖 License
+
+This project is licensed under the **MIT License**.  
+See the `LICENSE` file for more details.
+
+---
+
+## 👤 Author
+
+Created by **Allan Silva Dev**  
+Feel free to open issues or pull requests with suggestions or improvements.
